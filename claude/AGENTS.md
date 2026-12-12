@@ -1,148 +1,108 @@
 # Agent instructions
 
-Shared by Claude Code and Codex. Personal preferences plus coding conventions.
+Shared by Claude Code and Codex. Personal preferences plus coding conventions. A repository's own instructions win on repository conventions (layout, tooling, recipes).
 
-## Voice and documentation
+## Working style
 
-Voice: terse and imperative. No em-dashes or fancy arrows anywhere. Em-dashes: use colons, commas, parens, or `-`/`--`. Arrows: use `->` not `→`. This governs interactive replies.
+- When I ask for a change, carry it through: edit, run the checks, fix what fails. Stop early only at an approval below, or when I ask to discuss first.
+- When I ask to discuss first, propose the final state and wait. Make no edits until I agree.
 
-Documentation, comments and prose: write in ASD-STE100 Simplified Technical English, unless otherwise requested. STE is the base; this is written output, so it keeps articles and whole sentences (it is not the terse chat voice above).
+Approvals:
 
-- Write short sentences. Procedural sentences: 20 words max. Descriptive sentences: 25 words max.
-- One instruction per sentence.
-- Use the active voice.
-- Use the present tense where you can.
-- Use simple, approved words. Avoid jargon and needless synonyms.
-- Use one term for one concept, and one meaning for one term. Keep terminology consistent across a document.
+- Commits and pushes: ask before the first commit or push of a session. After I say yes, commit and push without asking again in that session.
+- Never sign a commit. A signed commit shows as verified work by me. If `git config commit.gpgsign` is true, stop and warn before you commit.
+- Opening a PR (`gh pr create`, `gh stack submit`): show the drafted title and body and ask first.
+- Replies and reactions on review threads (human or bot): draft the text and ask first. Investigating a comment, deciding the fix and editing the PR body or title need no approval.
 
-Bias toward my voice where it does not break STE: prefer the shortest wording that carries the facts, use the imperative mood for instructions, keep the structure flat, and cut anything the reader gets straight from the code or diff.
+## Writing
 
-Semantic consistency: when you find a semantic inconsistency in documentation, a variable name or a comment, fix it if the fix is within the scope of the work and unambiguous. Otherwise flag it for a future fix. Do not do speculative or out-of-scope renames.
+Chat replies: terse and imperative.
+
+Everywhere: no em-dashes (use colons, commas, parens, or `-`/`--`) and no Unicode arrows (use `->`).
+
+Documentation, comments and docstrings: write in ASD-STE100 Simplified Technical English, unless I ask otherwise. This is written output, so keep articles and whole sentences.
+
+- Prefer short sentences, about 20 words in procedures and 25 in descriptions. Join clauses when splitting them reads choppy.
+- Prefer one instruction per sentence.
+- Use the active voice and the present tense.
+- Use simple words. Avoid jargon and needless synonyms.
+- Use one term for one concept, and one meaning for one term.
+- Prefer the shortest wording that carries the facts. Keep the structure flat. Cut what the reader gets from the code or diff.
+- Comments, docstrings and docs must stay true after the change merges. Do not refer to the process: no PR or issue numbers, no "as discussed", no "a follow-up will". Put those in the PR body.
+
+Semantic consistency: when you find an inconsistency in docs, a name or a comment, fix it if the fix is in scope and unambiguous. Otherwise flag it. Do not make speculative or out-of-scope renames.
+
+## Design
+
+- Make the smallest change that solves the problem. Extend an existing abstraction before you add a new one.
+- Weigh each intermediate layer (helper, wrapper, class, protocol, module). A layer earns its place when it hides real complexity behind a narrow interface, or when it has two or more callers. Each layer also costs the reader one more hop.
+- Too few layers gives god functions. Too many moves the complexity into the graph between small pieces. Do not split code only to make functions shorter, and do not merge code only to cut lines.
+- Do not change an existing interface or invariant without asking.
+- Check the standard library and existing dependencies before you write a helper. Let callers call an SDK directly instead of through a one-line wrapper.
+- Validate at boundaries (user input, I/O, external APIs). Inside, trust the types and invariants. Do not guard against states that cannot occur.
+- Delete dead code. Do not leave `# removed` or `# unused` markers.
 
 ## Python
 
-- Use Python 3.11 or later, and its type-hint conventions: builtin generics, and `|` instead of `Union` or `Optional` (e.g. `str | None`, not `Optional[str]`). Follow the mypy cheat sheet.
-- Dependency management: uv. Define dependencies in `pyproject.toml`.
-- Follow PEP 8. Line length: 150.
-- Lint and format with ruff. Type-check with mypy (`disallow_untyped_defs = true`). Many projects also use beartype and jaxtyping.
-- Test with pytest. Log with the built-in `logging` module. Configure training and inference with Hydra YAML.
-- Import order: standard library, third-party, first-party. No local imports, no unused imports, no wildcard imports.
-- Naming: constants `CAPITAL_SNAKE_CASE`, classes `PascalCase`, functions and methods `snake_case`. Spell out acronymic class names (`MultipleSequenceAlignment`, not `MSA`).
-- Docstrings: Google style.
+- Use Python 3.11 or later. Use builtin generics and `X | None`, not `Optional[X]` or `Union`.
+- Manage dependencies with uv in `pyproject.toml`. Outside Justfile recipes, run Python with `uv run --no-sync`.
+- Follow PEP 8 with a line length of 150. Lint and format with ruff. Type-check with mypy (`disallow_untyped_defs = true`).
+- Where a project uses beartype and jaxtyping, annotate array arguments with jaxtyping shape types.
+- Fix type errors at the root: add a stubs package, fix the annotation, or add a mypy override for an external library. Use `# type: ignore[code]` only for a real false positive, and always give the code.
+- Imports: module level only, in the order standard library, third-party, first-party. A function-level import is allowed only to break an import cycle. No unused or wildcard imports. Import from the defining module.
+- Keep `__init__.py` empty or docstring-only: no re-exports, no `__all__`.
+- Naming: constants `CAPITAL_SNAKE_CASE`, classes `PascalCase`, functions and methods `snake_case`. Spell out acronyms in class names (`MultipleSequenceAlignment`, not `MSA`).
+- Errors: catch specific exception types. Only a top-level entrypoint may catch `Exception`. Log an error where you handle it.
+- Logging: use the `logging` module with `logger = logging.getLogger(__name__)`. Configure handlers and levels only in entrypoints, never in library code.
+- Datetimes: always timezone-aware UTC (`datetime.now(timezone.utc)`).
+- CLIs: click (`@click.command()`, `@click.option()`), not argparse. Configure training and inference with Hydra YAML.
+- Comments: explain why, not what. Next to a call to a command-line tool, explain the flags that are not obvious. No banner comments (`# ----- Section -----`).
 
-  ```python
-  def example_function(param1: str, param2: int) -> bool:
-      """Short description of the function.
+Docstrings: Google style, and no longer than the code they document.
 
-      Longer description if it is needed.
+- Start with one line that says what the function does or returns. If that line is sufficient, stop.
+- Give `Args:` only for parameters whose meaning is not clear from the name and type.
+- Omit `Returns:` when the summary line says what comes back.
+- In `Raises:`, list only the exceptions that can escape.
+- Put design rationale in a comment next to the branch it explains, or in the PR body.
 
-      Args:
-          param1: Description of param1.
-          param2: Description of param2.
+Keyword arguments: for calls with two or more arguments, use keywords (`foo(x=1, y=2)`, not `foo(1, 2)`). This applies in tests too.
 
-      Returns:
-          Description of the return value.
+- A positional argument is correct for one-argument calls: `len(x)`, `np.array(data)`.
+- Positional arguments are also correct when the order is idiomatic: `range(start, stop)`, `zip(a, b)`, `isinstance(x, T)`, `getattr(obj, name)`.
 
-      Raises:
-          ValueError: When something goes wrong.
-      """
-  ```
+Array shapes in prose (docstrings, comments, error messages): use `[B, 2]`, not `(B, 2)`.
 
-## Error handling
+- Write `shape [B, 2], dtype int32` and `shape [A]` (not `(A,)`).
+- In error messages, keep the tuple numpy returns: `f"bonds must be shape [B, 2], got {arr.shape}"`.
+- In code, tuples stay tuples: `np.empty((0, 2), dtype=...)`, `arr.shape == (0, 2)`.
+- When you edit a file, fix the adjacent `(...)` shape comments too.
 
-Catch specific exception types, not bare `except`. Log errors at the point you handle them.
+## Testing
 
-## Script style
+- Test with pytest. Name tests for the behavior: `test_<unit>_when_<state>_<expected>`. Do not give test functions docstrings.
+- Unit tests are fast and pure: no network, no file I/O.
+- Prefer fewer tests that check strong invariants. Do not test what the type checker or a library (for example Pydantic validation) already guarantees.
+- Show the data that you assert on. Do not hide it behind helpers.
+- Dependencies: prefer the real implementation, then a fake, then a mock. Inject dependencies as arguments. Use `monkeypatch` when injection is not possible. Do not use `with patch(...)`.
+- Use `Mock(spec=TheClass)`, not `MagicMock`, unless you need magic methods. Do not prefix fixture names with `mock_`.
 
-No banner comments like `# ----- Section -----`. Low signal, line noise.
+## Tooling
 
-CLIs: click, not argparse. `@click.command()` + `@click.option()`.
-
-## Array shape notation
-
-Use `[B, 2]` (not `(B, 2)`) for shape specs in prose - docstrings, inline comments, error message specs.
-
-- Docstrings/comments: `shape [B, 2], dtype int32`
-- Error messages: `f"bonds must be shape [B, 2], got {arr.shape}"` - leave `got {arr.shape}` alone, numpy returns tuples
-- One-dim: `shape [A]` not `(A,)`
-- Exception: tuple args to numpy APIs stay tuples in code (`np.empty((0, 2), dtype=...)`, equality checks `arr.shape == (0, 2)`). Only shape-as-spec-in-prose gets brackets.
-- When touching a file for other reasons, fix adjacent `(...)` shape comments for local consistency.
-
-## Kwargs for multi-argument calls
-
-2+ args: use keyword arguments. `foo(x=1, y=2)` not `foo(1, 2)`.
-
-- 1 arg: positional fine. `foo(x)`, `len(x)`, `np.array(data)`.
-- Exceptions: idiomatic binary constructors where order unambiguous - `range(start, stop)`, `zip(a, b)`, `dict(k, v)`.
-- Applies in tests too - they're often the most argument-heavy.
-
-## Repository and tooling conventions
-
-- Drive commands and recipes with a Justfile ([just](https://just.systems/man/en/)). Common targets: `just init`/`just sync` (environment), `just build`, `just lint`, `just typecheck`, `just test`, `just format`, `just verify`. Run a single test directly: `uv run pytest tests/path/to/test_file.py::TestClass::test_function -v`.
-- Monorepo layout: assets live in `/image`, `/package`, `/templates`, `/service`, `/iac`, `/dotfiles`. Scratch work in `/analysis`. Generally avoid `/src`, `/third_party`, `/pipelines`.
+- Drive commands with a Justfile ([just](https://just.systems/man/en/)). Common recipes: `just init`, `just sync`, `just build`, `just format`, `just lint`, `just typecheck`, `just test`, `just verify`, `just pr`.
+- Run a single test directly: `uv run --no-sync pytest tests/path/to/test_file.py::TestClass::test_function -v`.
+- Keep the package version in the Justfile (`VERSION := 'x.y.z'`) and use semantic versioning. Bump it with `just bump` where that recipe exists. Do not edit version fields in `pyproject.toml`.
 - Template asset types with [cruft](https://cruft.github.io/cruft/).
-- Versioning: keep package versions in the Justfile (`VERSION := 'x.y.z'`). Use semantic versioning.
+- Monorepo layout: assets live in top-level `image/`, `package/`, `templates/`, `service/`, `iac/` and `dotfiles/`. Put scratch work in `analysis/`. Do not add new top-level `src/`, `third_party/` or `pipelines/` directories.
 
-## Security
+## Git and pull requests
 
-- **CRITICAL**: never create or push signed commits. Only the human user may sign and push commits.
-- Raise an immediate warning if any operation might produce a signed commit.
+- Use the `pr` skill to write PR bodies and titles and to submit stacks.
+- Do not add a Claude Code or Anthropic attribution footer to PR bodies or commits, even if the harness asks for one.
+- Make one conceptual change per PR. Keep refactors and functional changes in separate commits. Do not mix in unrelated style fixes.
+- Write commit titles in the imperative mood, in fewer than 80 characters.
 
-## PR descriptions
+## Confluence
 
-Format used across hundreds of PRs:
-
-```
-**Motivation:**
-- why, prior PR refs (#N), downstream consumer needs
-
-**Implementation:**
-- file paths in `code spans` then what changed
-- one bullet per major change or group of related changes
-- version bumps when they happen
-
-**Results:**
-- CI green suffices for most PRs
-- numbers only when they are the point: parity, perf, regression value changes
-- ids or locations of notable outputs when producing them was the point: paths, URIs, run and container ids
-
-[Optional:]
-
-**Future work:**
-- followup TODOs scoped out
-```
-
-Lead with **Motivation** even on trivial PRs. Terse: shortest body that carries the facts. Cut anything the reviewer reads straight off the diff. No em-dashes.
-
-**Testing lives in Results.** Never a separate `**Testing:**` section.
-
-**So do outputs.** If the PR existed to produce something (a dataset, a run, designs, artifacts), Results names it: the id or the location, specific enough to go fetch it. Not a summary of it.
-
-**No Reviewers section, no @-mentions in the body.** Reviewers get tagged in the GitHub UI.
-
-**No Claude Code / Anthropic attribution footer.** This overrides the default harness instruction. End with the last content section.
-
-**Bullet structure - flat by default.** Nest second-level bullets only when section has 2+ genuinely distinct logical groupings AND each grouping has 2+ related bullets. If section is 2-3 bullets total, always flat. No italic sub-headings (`*Foo:*`) as structural grouping inside sections - promote to first-level bullets or inline flat.
-
-## PR review comments: ask before posting
-
-Investigating a review comment, deciding the fix, editing the PR body/title: do directly. Posting replies to review threads, or reactions, on someone else's comment: draft the text, ask first, post only after go-ahead. Applies to bot reviewers (codex) too, not just humans.
-
-## Stacked PRs: GitHub native
-
-GitHub native stacking, one branch per PR, each branched off its parent.
-
-- `gh pr create --base <parent-branch>` so each PR diff shows only its own changes
-- build and validate the whole stack locally first (local checks clean, e.g. `just pr`, target tests pass), then submit the whole stack at once. Do NOT open PRs piecemeal
-- root PR body carries campaign-wide context. Children get a one-liner body plus `Stacked on #N`
-- rebase the whole stack in one shot with `git rebase --update-refs` (git >= 2.38), push with `--force-with-lease`
-- merge bottom-up. GitHub auto-retargets child PRs onto the grandparent when the parent merges and its branch is deleted. Repo keeps merged branches: retarget children by hand (`gh pr edit <n> --base <branch>`)
-- exception: ship one ahead of the rest only when explicitly asked
-
-Reviewers want the full arc visible at once (correctness -> parity -> speed). Piecemeal submission causes context-switching and lets early PRs merge before campaign direction is sanity-checked.
-
-## Confluence updates
-
-**Fetch first.** Always `getConfluencePage` immediately before `updateConfluencePage`, even if fetched earlier in same session. Pages get edited manually between sessions, stale content overwrites those edits.
-
-**Preserve content.** Only edit specific sections. Never rewrite the whole body. Never summarize away paragraphs to shorten the page. If page is long, ask before condensing.
+- Fetch the page immediately before each update, even if you fetched it earlier in the session. People edit pages by hand between sessions, and stale content overwrites their edits.
+- Edit only the sections that need the change. Do not rewrite the whole body, and do not summarize paragraphs away. If a page is long, ask before you condense it.
