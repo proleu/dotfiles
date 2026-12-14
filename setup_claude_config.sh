@@ -50,8 +50,10 @@ info "${CLAUDE_DIR}/CLAUDE.md imports $AGENTS_MD"
 rm -f "${CLAUDE_DIR}/AGENTS.md" "${CLAUDE_DIR}/claude.md"
 
 step "Skills"
+# Codex reads the same SKILL.md format from ~/.codex/skills. AGENTS.md defers to the pr skill, so both need it.
 for skill in "${REPO_DIR}"/claude/skills/*/; do
     link "${skill%/}" "${CLAUDE_DIR}/skills/$(basename "$skill")"
+    link "${skill%/}" "${HOME}/.codex/skills/$(basename "$skill")"
 done
 
 step "Plugins"

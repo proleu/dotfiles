@@ -1,9 +1,10 @@
 {
   "model": "opus[1m]",
-  "effortLevel": "xhigh",
+  "effortLevel": "high",
   "advisorModel": "opus",
   "attribution": {
-    "commit": ""
+    "commit": "",
+    "pr": ""
   },
   "skipWorkflowUsageWarning": true,
   "skipAutoPermissionPrompt": true
