@@ -10,7 +10,7 @@ Shared by Claude Code and Codex. Personal preferences plus coding conventions. A
 Approvals:
 
 - Commits and pushes: ask before the first commit or push of a session. After I say yes, commit and push without asking again in that session.
-- Never sign a commit. A signed commit shows as verified work by me. If `git config commit.gpgsign` is true, stop and warn before you commit.
+- Sign a commit only when I say so. A signed commit shows as verified work by me. If `git config commit.gpgsign` is true and I have not said so, stop and warn before you commit.
 - Opening a PR (`gh pr create`, `gh stack submit`): show the drafted title and body and ask first.
 - Replies and reactions on review threads (human or bot): draft the text and ask first. Investigating a comment, deciding the fix and editing the PR body or title need no approval.
 
