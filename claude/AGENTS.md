@@ -56,6 +56,7 @@ Semantic consistency: when you find an inconsistency in docs, a name or a commen
 - Logging: use the `logging` module with `logger = logging.getLogger(__name__)`. Configure handlers and levels only in entrypoints, never in library code.
 - Datetimes: always timezone-aware UTC (`datetime.now(timezone.utc)`).
 - CLIs: click (`@click.command()`, `@click.option()`), not argparse. Configure training and inference with Hydra YAML.
+- Plots: always use the seaborn `colorblind` palette (`sns.color_palette("colorblind")`), unless I say otherwise.
 - Comments: explain why, not what. Next to a call to a command-line tool, explain the flags that are not obvious. No banner comments (`# ----- Section -----`).
 
 Docstrings: Google style, and no longer than the code they document.
