@@ -594,7 +594,7 @@ optional-install-obsidian:
         sudo snap install obsidian --classic
     fi
 
-# Set up the personal knowledge base vault (PKB_DIR, PKB_REMOTE)
+# Clone the personal knowledge base vault (PKB_DIR, PKB_REMOTE)
 setup-pkb:
     ./setup_pkb.sh
 
