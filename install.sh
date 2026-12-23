@@ -53,7 +53,7 @@ else
 fi
 
 # Install Just if not already installed
-if ! type just &> /dev/null; then
+if ! type just; then
   echo "Installing Just..."
   # Download the prebuilt binary directly
   JUST_VERSION="1.19.0"

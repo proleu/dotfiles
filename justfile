@@ -74,7 +74,7 @@ install-python-env: install-plugins
 install-nodejs:
     #!/bin/bash
     # Check for both Node.js and npm
-    if ! type node > /dev/null 2>&1 || ! type npm > /dev/null 2>&1; then
+    if ! type node || ! type npm; then
         echo "Installing Node.js and npm from binary distribution..."
         # Use the latest LTS version
         NODE_VERSION="v18.18.0"
@@ -85,7 +85,7 @@ install-nodejs:
         rm -rf node-${NODE_VERSION}-linux-x64 node-${NODE_VERSION}-linux-x64.tar.xz
         
         # Verify installation
-        if type node > /dev/null 2>&1 && type npm > /dev/null 2>&1; then
+        if type node && type npm; then
             echo "Node.js $(node --version) and npm $(npm --version) installed successfully"
         else
             echo "Node.js or npm installation may have failed, please check manually"
@@ -97,7 +97,7 @@ install-nodejs:
 # Install Neovim
 install-nvim: install-nodejs
     #!/bin/bash
-    if ! type nvim > /dev/null 2>&1; then
+    if ! type nvim; then
         echo "Installing Neovim..."
         # First try: use the official PPA (this is Ubuntu's recommended method)
         if sudo add-apt-repository ppa:neovim-ppa/unstable -y && \
@@ -123,7 +123,7 @@ install-nvim: install-nodejs
             fi
         fi
         # Set up the editor alternatives
-        if type nvim > /dev/null 2>&1; then
+        if type nvim; then
             # Store the path to nvim using command substitution
             NVIM_PATH="$(command -v nvim)"
             sudo update-alternatives --install /usr/bin/vi vi "${NVIM_PATH}" 110
@@ -131,7 +131,7 @@ install-nvim: install-nodejs
             sudo update-alternatives --install /usr/bin/editor editor "${NVIM_PATH}" 110
             # Create aliases in /usr/local/bin if they don't exist
             for cmd in ex view vimdiff; do
-                if ! type "${cmd}" > /dev/null 2>&1; then
+                if ! type "${cmd}"; then
                     echo '#!/bin/sh' | sudo tee "/usr/local/bin/${cmd}" > /dev/null
                     echo "exec nvim -c '${cmd}' \"\$@\"" | sudo tee -a "/usr/local/bin/${cmd}" > /dev/null
                     sudo chmod +x "/usr/local/bin/${cmd}"
@@ -178,7 +178,7 @@ install-aws:
     echo "Checking for existing AWS CLI installations..."
     
     # Check current version if AWS CLI is installed
-    if type aws > /dev/null 2>&1; then
+    if type aws; then
         AWS_VERSION=$(aws --version 2>&1)
         echo "Found AWS CLI: $AWS_VERSION"
         
@@ -214,7 +214,7 @@ install-aws:
     fi
     
     # 4. uv-installed
-    if type uv > /dev/null 2>&1; then
+    if type uv; then
         echo "Removing uv-installed AWS CLI..."
         uv pip uninstall --all -y awscli botocore 2>/dev/null || true
     fi
@@ -235,7 +235,7 @@ install-aws:
     
     # Verify all aws binaries are gone
     echo "Checking if AWS CLI was successfully removed..."
-    if type aws > /dev/null 2>&1; then
+    if type aws; then
         AWS_PATH=$(which aws)
         echo "⚠️ WARNING: AWS CLI is still present at: $AWS_PATH"
         echo "Trying to forcefully remove it..."
@@ -258,7 +258,7 @@ install-aws:
     rm -rf aws awscliv2.zip
     
     # Verify installation
-    if type aws > /dev/null 2>&1; then
+    if type aws; then
         AWS_VERSION=$(aws --version 2>&1)
         if [[ "$AWS_VERSION" == *"aws-cli/2."* ]]; then
             echo "✅ AWS CLI v2 installed successfully: $AWS_VERSION"
@@ -272,7 +272,7 @@ install-aws:
 # Install VS Code
 install-vscode:
     #!/bin/bash
-    if ! type code > /dev/null 2>&1; then
+    if ! type code; then
         wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > packages.microsoft.gpg
         sudo install -D -o root -g root -m 644 packages.microsoft.gpg /etc/apt/keyrings/packages.microsoft.gpg
         sudo sh -c 'echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/keyrings/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main" > /etc/apt/sources.list.d/vscode.list'
