@@ -15,7 +15,7 @@ Run `just --list` to see all available commands. Here are the main ones:
 - `just`: Run all setup and installation tasks
 - `just update-gitconfig`: Configure git settings
 - `just install-nvim`: Install Neovim editor
-- `just install-pyenv`: Install Python environment
+- `just install-python-env`: Install Python environment
 - `just setup-pkb`: Clone the Obsidian vault to this host (`PKB_DIR`, `PKB_REMOTE`)
 
 ## Manual Installation
