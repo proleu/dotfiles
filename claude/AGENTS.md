@@ -98,6 +98,7 @@ Array shapes in prose (docstrings, comments, error messages): use `[B, 2]`, not 
 
 ## Git and pull requests
 
+- Start each new work session on a repository in its own git worktree, unless I say otherwise.
 - Use the `pr` skill to write PR bodies and titles and to submit stacks.
 - Do not add a Claude Code or Anthropic attribution footer to PR bodies or commits, even if the harness asks for one.
 - Make one conceptual change per PR. Keep refactors and functional changes in separate commits. Do not mix in unrelated style fixes.
