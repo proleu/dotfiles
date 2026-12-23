@@ -348,8 +348,8 @@ verify-install:
         echo "⚠️ uv binary not found in common locations"
     fi
     
-    # Then check using type
-    if type uv; then
+    # Then check using command -v
+    if command -v uv >/dev/null 2>&1; then
         echo "✓ uv: $(uv --version 2>&1 | head -n 1)"
         echo "  uv path: $(which uv)"
     else
@@ -366,45 +366,45 @@ verify-install:
     done
     
     # Primary Python
-    if type python3; then
+    if command -v python3 >/dev/null 2>&1; then
         echo "✓ python: $(python3 --version)"
     else
         echo "⚠️ python not installed"
     fi
     
     echo -e "\n--- Checking core tooling ---"
-    if type aws; then
+    if command -v aws >/dev/null 2>&1; then
         echo "✓ aws: $(aws --version 2>&1)"
         echo "  aws path: $(which aws)"
     else
         echo "⚠️ aws not installed"
     fi
     
-    if type git; then
+    if command -v git >/dev/null 2>&1; then
         echo "✓ git: $(git --version)"
     else
         echo "⚠️ git not installed"
     fi
     
-    if type node; then
+    if command -v node >/dev/null 2>&1; then
         echo "✓ node: $(node --version)"
     else
         echo "⚠️ node not installed"
     fi
     
-    if type npm; then
+    if command -v npm >/dev/null 2>&1; then
         echo "✓ npm: $(npm --version)"
     else
         echo "⚠️ npm not installed"
     fi
     
-    if type nvim; then
+    if command -v nvim >/dev/null 2>&1; then
         echo "✓ nvim: $(nvim --version | head -n 1)"
     else
         echo "⚠️ nvim not installed"
     fi
     
-    if type ninja; then
+    if command -v ninja >/dev/null 2>&1; then
         echo "✓ ninja: $(ninja --version)"
     else
         echo "⚠️ ninja not installed"
@@ -412,7 +412,7 @@ verify-install:
     
     echo -e "\n--- Checking additional tools ---"
     for tool in cruft dive hadolint lazydocker just; do
-        if type $tool; then
+        if command -v $tool >/dev/null 2>&1; then
             echo "✓ $tool installed"
             echo "  Path: $(which $tool)"
         else
