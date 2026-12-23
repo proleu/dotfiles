@@ -54,6 +54,16 @@ install-plugins: install-oh-my-zsh
             echo "Plugin $plugin is already installed."
         fi
     done
+    # The oh-my-zsh fzf plugin needs `fzf --zsh` (fzf 0.48+). Distro builds are often older, and
+    # minimized images strip the /usr/share/doc key bindings that the plugin falls back to.
+    if [ ! -x "${HOME}/.local/bin/fzf" ]; then
+        mkdir -p "${HOME}/.local/bin"
+        FZF_VERSION="$(curl -fsSL https://api.github.com/repos/junegunn/fzf/releases/latest | jq -r .tag_name)"
+        curl -fsSL "https://github.com/junegunn/fzf/releases/download/${FZF_VERSION}/fzf-${FZF_VERSION#v}-linux_amd64.tar.gz" \
+            | tar -xz -C "${HOME}/.local/bin" fzf
+    else
+        echo "fzf is already installed: $(${HOME}/.local/bin/fzf --version)"
+    fi
 
 # Setup RSA keys
 setup-rsa:
