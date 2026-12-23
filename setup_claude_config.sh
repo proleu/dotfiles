@@ -85,6 +85,7 @@ step "Fonts"
 # and pipefail then reports the font missing on every run.
 if ! fc-list -q "$NERD_FONT"; then
     TMP_DIR="$(mktemp -d)"
+    mkdir -p "$FONT_DIR"
     curl -fsSL --retry 2 -o "${TMP_DIR}/font.zip" "$NERD_FONT_URL"
     unzip -o -j "${TMP_DIR}/font.zip" JetBrainsMonoNerdFont-{Regular,Bold,Italic,BoldItalic}.ttf -d "$FONT_DIR" >/dev/null
     rm -rf "$TMP_DIR"
