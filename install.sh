@@ -39,7 +39,7 @@ sudo apt update
 sudo apt install -y "${required_packages[@]}"
 
 # Special handling for GitHub CLI (gh)
-if ! command -v gh &> /dev/null; then
+if ! type gh; then
     echo "Installing GitHub CLI (gh) from official repository..."
     sudo mkdir -p -m 755 /etc/apt/keyrings
     out=$(mktemp) && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg

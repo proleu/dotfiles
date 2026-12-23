@@ -32,7 +32,7 @@ link() {
 }
 
 step "Claude CLI"
-if command -v claude >/dev/null 2>&1; then
+if type claude; then
     info "present: $(claude --version | head -n 1)"
 else
     curl -fsSL https://claude.ai/install.sh | bash

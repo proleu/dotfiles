@@ -348,8 +348,8 @@ verify-install:
         echo "⚠️ uv binary not found in common locations"
     fi
     
-    # Then check using command -v
-    if command -v uv >/dev/null 2>&1; then
+    # Then check using type
+    if type uv; then
         echo "✓ uv: $(uv --version 2>&1 | head -n 1)"
         echo "  uv path: $(which uv)"
     else
@@ -366,45 +366,45 @@ verify-install:
     done
     
     # Primary Python
-    if command -v python3 >/dev/null 2>&1; then
+    if type python3; then
         echo "✓ python: $(python3 --version)"
     else
         echo "⚠️ python not installed"
     fi
     
     echo -e "\n--- Checking core tooling ---"
-    if command -v aws >/dev/null 2>&1; then
+    if type aws; then
         echo "✓ aws: $(aws --version 2>&1)"
         echo "  aws path: $(which aws)"
     else
         echo "⚠️ aws not installed"
     fi
     
-    if command -v git >/dev/null 2>&1; then
+    if type git; then
         echo "✓ git: $(git --version)"
     else
         echo "⚠️ git not installed"
     fi
     
-    if command -v node >/dev/null 2>&1; then
+    if type node; then
         echo "✓ node: $(node --version)"
     else
         echo "⚠️ node not installed"
     fi
     
-    if command -v npm >/dev/null 2>&1; then
+    if type npm; then
         echo "✓ npm: $(npm --version)"
     else
         echo "⚠️ npm not installed"
     fi
     
-    if command -v nvim >/dev/null 2>&1; then
+    if type nvim; then
         echo "✓ nvim: $(nvim --version | head -n 1)"
     else
         echo "⚠️ nvim not installed"
     fi
     
-    if command -v ninja >/dev/null 2>&1; then
+    if type ninja; then
         echo "✓ ninja: $(ninja --version)"
     else
         echo "⚠️ ninja not installed"
@@ -412,7 +412,7 @@ verify-install:
     
     echo -e "\n--- Checking additional tools ---"
     for tool in cruft dive hadolint lazydocker just; do
-        if command -v $tool >/dev/null 2>&1; then
+        if type $tool; then
             echo "✓ $tool installed"
             echo "  Path: $(which $tool)"
         else
@@ -452,7 +452,7 @@ verify-install:
 # Install PyMol for molecular visualization
 optional-install-pymol:
     #!/bin/bash
-    if command -v pymol >/dev/null 2>&1; then
+    if type pymol; then
         echo "PyMol is already installed: $(pymol --version 2>&1 | head -n 1 || echo "version unknown")"
     else
         echo "Installing PyMol..."
@@ -472,7 +472,7 @@ optional-install-pymol:
         # Create symlink
         ln -sf "$HOME/pymol/pymol" "$HOME/.local/bin/pymol"
         
-        if command -v pymol >/dev/null 2>&1; then
+        if type pymol; then
             echo "✅ PyMol installed successfully"
         else
             echo "❌ PyMol installation failed. Try adding $HOME/.local/bin to your PATH"
@@ -482,7 +482,7 @@ optional-install-pymol:
 # Install Slack
 optional-install-slack:
     #!/bin/bash
-    if command -v slack >/dev/null 2>&1 || [ -d "/usr/lib/slack" ] || [ -d "/opt/slack" ]; then
+    if type slack || [ -d "/usr/lib/slack" ] || [ -d "/opt/slack" ]; then
         echo "Slack is already installed"
     else
         echo "Installing Slack..."
@@ -496,7 +496,7 @@ optional-install-slack:
         sudo apt-get install -y /tmp/slack.deb
         rm -f /tmp/slack.deb
         
-        if [ -d "/usr/lib/slack" ] || [ -d "/opt/slack" ] || command -v slack >/dev/null 2>&1; then
+        if [ -d "/usr/lib/slack" ] || [ -d "/opt/slack" ] || type slack; then
             echo "✅ Slack installed successfully"
         else
             echo "❌ Slack installation failed"
@@ -506,7 +506,7 @@ optional-install-slack:
 # Install Docker rootless
 optional-install-docker:
     #!/bin/bash
-    if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+    if type docker && docker info >/dev/null 2>&1; then
         echo "Docker is already installed and running: $(docker --version)"
     else
         echo "Installing Docker rootless according to instructions..."
@@ -551,7 +551,7 @@ optional-install-docker:
             echo 'export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock' >> "$HOME/.zshrc"
         fi
         
-        if command -v docker >/dev/null 2>&1; then
+        if type docker; then
             echo "✅ Docker rootless installed successfully"
             echo "To use Docker in current session without logout/login:"
             echo "export PATH=$HOME/bin:$PATH"
@@ -587,7 +587,7 @@ optional-install-awsvpn:
 # Install Obsidian (optional)
 optional-install-obsidian:
     #!/bin/bash
-    if command -v obsidian >/dev/null 2>&1; then
+    if type obsidian; then
         echo "Obsidian is already installed"
     else
         echo "Installing Obsidian..."

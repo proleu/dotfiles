@@ -41,7 +41,7 @@ echo "PATH now includes: (grepping for local/bin)"
 echo "$PATH" | tr ':' '\n' | grep -E 'local/bin' || echo "⚠️ PATH update may not have succeeded"
 
 # Verify uv is available
-if ! command -v uv > /dev/null 2>&1; then
+if ! type uv; then
     echo "ERROR: uv installation failed or not in PATH. Trying alternative installation..."
     
     # Check if uv exists but isn't in PATH
@@ -56,7 +56,7 @@ if ! command -v uv > /dev/null 2>&1; then
     
     
     # Final fallback: direct download of x86_64 binary
-    if ! command -v uv > /dev/null 2>&1; then
+    if ! type uv; then
         echo "Attempting direct binary download for x86_64..."
         mkdir -p "$HOME/.local/bin"
         curl -L "https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-unknown-linux-gnu.tar.gz" | tar -xz -C "$HOME/.local/bin"
@@ -65,7 +65,7 @@ if ! command -v uv > /dev/null 2>&1; then
     fi
     
     # Final check
-    if ! command -v uv > /dev/null 2>&1; then
+    if ! type uv; then
         echo "ERROR: Could not install uv. Some functionality will be limited."
         echo "Please install uv manually after installation completes."
         echo "Visit https://github.com/astral-sh/uv for installation instructions."
@@ -79,7 +79,7 @@ else
 fi
 
 # Install Python using uv if available
-if command -v uv > /dev/null 2>&1; then
+if type uv; then
     echo "Installing Python 3.11.4 using uv..."
     uv python install --force 3.11.4 || echo "Python installation failed, continuing anyway"
     
@@ -109,7 +109,7 @@ if command -v uv > /dev/null 2>&1; then
     # Verify the tools were installed
     echo "Verifying tool installation..."
     for tool in pipx pipenv cruft dive hadolint lazydocker; do
-        if command -v $tool > /dev/null 2>&1; then
+        if type $tool; then
             echo "✅ $tool successfully installed: $(which $tool)"
         else
             echo "⚠️ $tool installation may have failed"
