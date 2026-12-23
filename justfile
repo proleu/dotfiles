@@ -70,28 +70,37 @@ setup-rsa:
 install-python-env: install-plugins
     ./install_python.sh
 
-# Install Node.js
+# Install the newest LTS Node.js
 install-nodejs:
     #!/bin/bash
-    # Check for both Node.js and npm
-    if ! type node || ! type npm; then
-        echo "Installing Node.js and npm from binary distribution..."
-        # Use the latest LTS version
-        NODE_VERSION="v18.18.0"
-        wget https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-linux-x64.tar.xz
-        tar -xf node-${NODE_VERSION}-linux-x64.tar.xz
-        sudo cp -r node-${NODE_VERSION}-linux-x64/bin/* /usr/local/bin/
-        sudo cp -r node-${NODE_VERSION}-linux-x64/lib/* /usr/local/lib/
-        rm -rf node-${NODE_VERSION}-linux-x64 node-${NODE_VERSION}-linux-x64.tar.xz
-        
-        # Verify installation
-        if type node && type npm; then
-            echo "Node.js $(node --version) and npm $(npm --version) installed successfully"
-        else
-            echo "Node.js or npm installation may have failed, please check manually"
-        fi
+    set -e
+    # Use the newest LTS release. The newest "current" release can be an odd-numbered line, which has a short life.
+    NODE_VERSION="$(wget -qO- https://nodejs.org/dist/index.json | python3 -c 'import json, sys; print(next(release["version"] for release in json.load(sys.stdin) if release["lts"]))')"
+    if type node && type npm && [ "$(node --version)" = "${NODE_VERSION}" ]; then
+        echo "Node.js ${NODE_VERSION} and npm $(npm --version) are already installed"
+        exit 0
+    fi
+    echo "Installing Node.js ${NODE_VERSION} and npm from binary distribution..."
+    case "$(uname -m)" in
+        aarch64 | arm64) NODE_ARCH="arm64" ;;
+        *) NODE_ARCH="x64" ;;
+    esac
+    NODE_DIST="node-${NODE_VERSION}-linux-${NODE_ARCH}"
+    NODE_TMP="$(mktemp -d)"
+    trap 'rm -rf "${NODE_TMP}"' EXIT
+    cd "${NODE_TMP}"
+    wget "https://nodejs.org/dist/${NODE_VERSION}/${NODE_DIST}.tar.xz" "https://nodejs.org/dist/${NODE_VERSION}/SHASUMS256.txt"
+    # SHASUMS256.txt lists every file of the release. --ignore-missing checks only the file that is here.
+    sha256sum --check --ignore-missing SHASUMS256.txt
+    tar -xf "${NODE_DIST}.tar.xz"
+    # /usr/local/bin comes before /usr/bin in PATH, so this Node.js replaces one from a system package.
+    sudo cp -r "${NODE_DIST}"/bin/* /usr/local/bin/
+    sudo cp -r "${NODE_DIST}"/lib/* /usr/local/lib/
+    if [ "$(node --version)" = "${NODE_VERSION}" ]; then
+        echo "Node.js $(node --version) and npm $(npm --version) installed successfully"
     else
-        echo "Node.js $(node --version) and npm $(npm --version) are already installed"
+        echo "Node.js ${NODE_VERSION} is installed in /usr/local/bin, but a different node comes first in PATH"
+        exit 1
     fi
 
 # Install Neovim
