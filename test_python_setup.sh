@@ -11,14 +11,14 @@ rm -f "${HOME}/.local/bin/activate-dotfiles-env" || true
 
 # Test uv installation
 echo "Checking uv installation..."
-if command -v uv > /dev/null 2>&1; then
+if type uv; then
     echo "✅ uv is installed: $(uv --version)"
 else
     echo "❌ uv is not installed"
     echo "Installing uv now..."
     curl -LsSf https://astral.sh/uv/install.sh | DEST=$HOME/.local/bin sh
     
-    if command -v uv > /dev/null 2>&1; then
+    if type uv; then
         echo "✅ uv installed successfully"
     else
         echo "❌ Failed to install uv. Test cannot continue."
@@ -69,7 +69,7 @@ fi
 # Check for system AWS CLI v2
 echo
 echo "Checking system AWS CLI installation..."
-if command -v aws > /dev/null 2>&1; then
+if type aws; then
     AWS_VERSION=$(aws --version 2>&1)
     if [[ "$AWS_VERSION" == *"aws-cli/2."* ]]; then
         echo "✅ System AWS CLI v2 is installed: $AWS_VERSION"

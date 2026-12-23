@@ -39,7 +39,7 @@ sudo apt update
 sudo apt install -y "${required_packages[@]}"
 
 # Special handling for GitHub CLI (gh)
-if ! command -v gh &> /dev/null; then
+if ! type gh; then
     echo "Installing GitHub CLI (gh) from official repository..."
     sudo mkdir -p -m 755 /etc/apt/keyrings
     out=$(mktemp) && wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg
@@ -53,7 +53,7 @@ else
 fi
 
 # Install Just if not already installed
-if ! type just &> /dev/null; then
+if ! type just; then
   echo "Installing Just..."
   # Download the prebuilt binary directly
   JUST_VERSION="1.19.0"

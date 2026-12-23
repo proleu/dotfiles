@@ -8,8 +8,8 @@ DOTFILES_VENV="${HOME}/dotfiles/.venv"
 export PATH="$HOME/.local/bin:$PATH"
 
 echo "Checking for uv in PATH..."
-# Explicitly look for uv in common locations if command -v fails
-if ! command -v uv > /dev/null 2>&1; then
+# Explicitly look for uv in common locations if type fails
+if ! type uv; then
     for uv_path in "$HOME/.local/bin/uv" "/usr/local/bin/uv" "/usr/bin/uv"; do
         if [ -f "$uv_path" ]; then
             echo "Found uv at $uv_path, adding to PATH"
@@ -20,7 +20,7 @@ if ! command -v uv > /dev/null 2>&1; then
 fi
 
 # Verify uv is now available
-if command -v uv > /dev/null 2>&1; then
+if type uv; then
     echo "✅ uv is available: $(uv --version)"
     
     # Detect Python versions available in the system
@@ -31,7 +31,7 @@ if command -v uv > /dev/null 2>&1; then
     if uv python list 2>/dev/null | grep -q "3.11"; then
         echo "Using Python 3.11 from uv"
     # If Python 3.11 is available in system
-    elif command -v python3.11 > /dev/null 2>&1; then
+    elif type python3.11; then
         echo "Using system Python 3.11"
         PYTHON_VERSION="$(python3.11 --version | cut -d' ' -f2 | cut -d'.' -f1,2)"
     # Check for any uv Python versions
@@ -40,11 +40,11 @@ if command -v uv > /dev/null 2>&1; then
         PYTHON_VERSION=$(echo "$HIGHEST_VERSION" | grep -oE "3\.[0-9]+")
         echo "Using highest available uv Python: $PYTHON_VERSION"
     # Fall back to whatever system Python version is available
-    elif command -v python3 > /dev/null 2>&1; then
+    elif type python3; then
         PYTHON_VERSION="$(python3 --version | cut -d' ' -f2 | cut -d'.' -f1,2)"
         echo "Falling back to system Python $PYTHON_VERSION"
     # Desperate fallback to Python 2 if available
-    elif command -v python > /dev/null 2>&1 && python --version 2>&1 | grep -q "Python 2"; then
+    elif type python && python --version 2>&1 | grep -q "Python 2"; then
         echo "⚠️ WARNING: Only Python 2 found in system. This is not recommended."
         echo "Will attempt to use uv's default Python version instead."
         PYTHON_VERSION=""  # Let uv choose a default version
@@ -74,7 +74,7 @@ if command -v uv > /dev/null 2>&1; then
             uv venv "$DOTFILES_VENV" || {
                 echo "uv venv creation failed, trying alternative methods"
                 # Try standard venv module with system Python
-                if command -v python3 > /dev/null 2>&1; then
+                if type python3; then
                     echo "Attempting venv creation with system Python"
                     python3 -m venv "$DOTFILES_VENV"
                 fi
@@ -85,7 +85,7 @@ if command -v uv > /dev/null 2>&1; then
         uv venv "$DOTFILES_VENV" || {
             echo "Default uv venv creation failed, trying system Python"
             # Fall back to system Python
-            if command -v python3 > /dev/null 2>&1; then
+            if type python3; then
                 echo "Creating venv with system Python"
                 python3 -m venv "$DOTFILES_VENV"
             fi
@@ -113,7 +113,7 @@ if command -v uv > /dev/null 2>&1; then
         echo "Trying alternative approach with standard venv module..."
         
         # Fallback to using the system's Python venv module
-        if command -v python3 > /dev/null 2>&1; then
+        if type python3; then
             python3 -m venv "$DOTFILES_VENV"
             if [ -f "${DOTFILES_VENV}/bin/python" ]; then
                 echo "Installing essential packages using standard pip..."
@@ -137,14 +137,14 @@ else
     curl -LsSf https://astral.sh/uv/install.sh | DEST=$HOME/.local/bin sh
     export PATH="$HOME/.local/bin:$PATH"
     
-    if command -v uv > /dev/null 2>&1; then
+    if type uv; then
         echo "✅ uv installed successfully. Re-running setup script..."
         exec "$0"  # Re-run this script from the beginning
     else
         echo "❌ Failed to install uv. Falling back to system tools..."
         
         # Create venv using system tools
-        if command -v python3 > /dev/null 2>&1; then
+        if type python3; then
             echo "Creating virtual environment using system Python..."
             python3 -m venv "$DOTFILES_VENV"
             
