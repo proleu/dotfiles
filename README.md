@@ -16,7 +16,7 @@ Run `just --list` to see all available commands. Here are the main ones:
 - `just update-gitconfig`: Configure git settings
 - `just install-nvim`: Install Neovim editor
 - `just install-python-env`: Install Python environment
-- `just setup-pkb`: Clone the Obsidian vault to this host (`PKB_DIR`, `PKB_REMOTE`)
+- `just setup-pkb`: Clone the Obsidian vault to this host (`PKB_DIR`, `PKB_REMOTE`) and install a timer that syncs it each 15 minutes
 
 ## Manual Installation
 
