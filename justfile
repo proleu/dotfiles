@@ -613,6 +613,43 @@ optional-install-obsidian:
         sudo snap install obsidian --classic
     fi
 
+# Install the Brave browser (optional)
+optional-install-brave:
+    #!/bin/bash
+    set -euo pipefail
+    if type brave-browser; then
+        echo "Brave is already installed"
+    else
+        echo "Installing Brave..."
+        # The apt repository of Brave: the signing key, then the source list.
+        # curl -fsSLo: fail on an HTTP error, show errors only, follow redirects, write to the file.
+        sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+        sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
+        sudo apt-get update
+        sudo apt-get install -y brave-browser
+    fi
+
+# Install the 1Password desktop app (optional)
+optional-install-1password:
+    #!/bin/bash
+    set -euo pipefail
+    if type 1password; then
+        echo "1Password is already installed"
+    else
+        echo "Installing 1Password..."
+        key_url=https://downloads.1password.com/linux/keys/1password.asc
+        # The apt repository of 1Password: the signing key, then the source list.
+        curl -fsS "$key_url" | sudo gpg --dearmor --output /usr/share/keyrings/1password-archive-keyring.gpg
+        echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/1password-archive-keyring.gpg] https://downloads.1password.com/linux/debian/amd64 stable main' \
+            | sudo tee /etc/apt/sources.list.d/1password.list
+        # The debsig-verify policy and key. dpkg uses them to examine the signature of the package.
+        sudo mkdir -p /etc/debsig/policies/AC2D62742012EA22 /usr/share/debsig/keyrings/AC2D62742012EA22
+        curl -fsS https://downloads.1password.com/linux/debian/debsig/1password.pol | sudo tee /etc/debsig/policies/AC2D62742012EA22/1password.pol
+        curl -fsS "$key_url" | sudo gpg --dearmor --output /usr/share/debsig/keyrings/AC2D62742012EA22/debsig.gpg
+        sudo apt-get update
+        sudo apt-get install -y 1password
+    fi
+
 # Clone the personal knowledge base vault and install its sync timer (PKB_DIR, PKB_REMOTE)
 setup-pkb:
     ./setup_pkb.sh
@@ -629,5 +666,7 @@ optional-installs:
         just optional-install-docker || echo "Skipping Docker installation"
         just optional-install-awsvpn || echo "Skipping AWS VPN Client installation"
         just optional-install-obsidian || echo "Skipping Obsidian installation"
+        just optional-install-brave || echo "Skipping Brave installation"
+        just optional-install-1password || echo "Skipping 1Password installation"
         just setup-pkb || echo "Skipping knowledge base setup"
     fi
