@@ -3,6 +3,7 @@
     // The line length of the Python rules in claude/AGENTS.md.
     "editor.rulers": [150],
     "terminal.integrated.scrollback": 10000,
+    "files.insertFinalNewline": true,
 
     // Ruff formats only the lines that changed. A save does not format the other lines of a file in a shared repository.
     "[python]": {
@@ -11,6 +12,8 @@
         "editor.formatOnSaveMode": "modifications"
     },
 
+    // Completion also offers a name that the file does not import yet, and adds the import.
+    "python.analysis.autoImportCompletions": true,
     // The Mypy extension uses the mypy of the project environment, thus the editor and CI agree. Its default is a bundled mypy.
     "mypy-type-checker.importStrategy": "fromEnvironment",
 
@@ -18,6 +21,9 @@
     "window.title": "${dirty}${rootName}${separator}${activeRepositoryBranchName}${separator}${activeEditorShort}",
     // The Source Control view lists the worktrees of a repository, which include the worktrees that an agent makes.
     "git.detectWorktrees": true,
+
+    // Copilot also reads the AGENTS.md files in the subfolders of a monorepo.
+    "chat.useNestedAgentsMdFiles": true,
 
     "claudeCode.preferredLocation": "panel",
     "claudeCode.useTerminal": true,
