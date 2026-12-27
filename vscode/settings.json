@@ -29,9 +29,10 @@
     "claudeCode.useTerminal": true,
     "claudeCode.usePythonEnvironment": false,
 
-    // VS Code installs these on an SSH host at the first connection, thus a new devbox needs no setup.
+    // VS Code installs these on a remote host at each connection, when they are on this machine and not on the host.
+    // The setting applies to SSH, tunnels and containers, thus a new host needs no setup.
     // The list is the part of extensions.txt that runs on the host and not in the window.
-    "remote.SSH.defaultExtensions": [
+    "remote.defaultExtensionsIfInstalledLocally": [
         "anthropic.claude-code",
         "charliermarsh.ruff",
         "eamodio.gitlens",
