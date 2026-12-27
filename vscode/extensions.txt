@@ -1,0 +1,16 @@
+# The VS Code extensions that `just setup-vscode` installs. One id on each line.
+anthropic.claude-code
+astro-build.astro-vscode
+charliermarsh.ruff
+eamodio.gitlens
+github.copilot-chat
+ms-python.debugpy
+ms-python.mypy-type-checker
+ms-python.python
+ms-python.vscode-pylance
+ms-toolsai.jupyter
+ms-vscode-remote.vscode-remote-extensionpack
+nefrob.vscode-just-syntax
+redhat.vscode-yaml
+tamasfe.even-better-toml
+vscodevim.vim
