@@ -525,8 +525,9 @@ optional-install-slack:
 # Install Docker rootless
 optional-install-docker:
     #!/bin/bash
-    if type docker && docker info >/dev/null 2>&1; then
-        echo "Docker is already installed and running: $(docker --version)"
+    # The check is for the command only. A daemon that is not in operation is not a reason to install again.
+    if type docker; then
+        echo "Docker is already installed: $(docker --version)"
     else
         echo "Installing Docker rootless according to instructions..."
         
@@ -578,6 +579,24 @@ optional-install-docker:
         else
             echo "❌ Docker rootless installation failed"
         fi
+    fi
+
+# Install Docker Desktop (optional). The package needs the apt repository of Docker, which optional-install-docker adds.
+optional-install-docker-desktop: optional-install-docker
+    #!/bin/bash
+    set -euo pipefail
+    if [ -d /opt/docker-desktop ]; then
+        echo "Docker Desktop is already installed"
+    else
+        echo "Installing Docker Desktop..."
+        wget -O /tmp/docker-desktop-amd64.deb https://desktop.docker.com/linux/main/amd64/docker-desktop-amd64.deb
+        sudo apt-get update
+        # apt prints a note that it cannot open the file as the user _apt. The note is not an error.
+        sudo apt-get install -y /tmp/docker-desktop-amd64.deb
+        rm -f /tmp/docker-desktop-amd64.deb
+        echo "Start Docker Desktop with: systemctl --user start docker-desktop"
+        # optional-install-docker sets DOCKER_HOST, which has priority over the context that Docker Desktop selects.
+        echo "The docker command stays on the rootless engine. To use Docker Desktop: docker --context desktop-linux"
     fi
 
 # Install AWS VPN Client
@@ -664,6 +683,7 @@ optional-installs:
         just optional-install-pymol || echo "Skipping PyMol installation"
         just optional-install-slack || echo "Skipping Slack installation"
         just optional-install-docker || echo "Skipping Docker installation"
+        just optional-install-docker-desktop || echo "Skipping Docker Desktop installation"
         just optional-install-awsvpn || echo "Skipping AWS VPN Client installation"
         just optional-install-obsidian || echo "Skipping Obsidian installation"
         just optional-install-brave || echo "Skipping Brave installation"
