@@ -12,7 +12,8 @@ update-gitconfig:
     git config --global fetch.prune "true"
     git config --global alias.ac "!git add -A && git commit -a"
     git config --global alias.mainlog "log --graph --first-parent"
-    git config --global alias.set-upstream "!git branch --set-upstream-to=origin/`git symbolic-ref --short HEAD`"
+    # Single quotes: git finds the branch when the alias runs. In double quotes, the shell writes the branch of this repository into the alias.
+    git config --global alias.set-upstream '!git branch --set-upstream-to=origin/$(git symbolic-ref --short HEAD)'
 
 # Update Zsh configuration
 update-zshrc:
