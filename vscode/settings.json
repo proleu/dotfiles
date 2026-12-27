@@ -1,0 +1,41 @@
+{
+    "editor.tabSize": 4,
+    // The line length of the Python rules in claude/AGENTS.md.
+    "editor.rulers": [150],
+    "terminal.integrated.scrollback": 10000,
+
+    // Ruff formats only the lines that changed. A save does not format the other lines of a file in a shared repository.
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true,
+        "editor.formatOnSaveMode": "modifications"
+    },
+
+    // The Mypy extension uses the mypy of the project environment, thus the editor and CI agree. Its default is a bundled mypy.
+    "mypy-type-checker.importStrategy": "fromEnvironment",
+
+    // Each worktree opens in its own window. The folder and the branch come first in the title, to tell the windows apart.
+    "window.title": "${dirty}${rootName}${separator}${activeRepositoryBranchName}${separator}${activeEditorShort}",
+    // The Source Control view lists the worktrees of a repository, which include the worktrees that an agent makes.
+    "git.detectWorktrees": true,
+
+    "claudeCode.preferredLocation": "panel",
+    "claudeCode.useTerminal": true,
+    "claudeCode.usePythonEnvironment": false,
+
+    // VS Code installs these on an SSH host at the first connection, thus a new devbox needs no setup.
+    // The list is the part of extensions.txt that runs on the host and not in the window.
+    "remote.SSH.defaultExtensions": [
+        "anthropic.claude-code",
+        "charliermarsh.ruff",
+        "eamodio.gitlens",
+        "ms-python.debugpy",
+        "ms-python.mypy-type-checker",
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-toolsai.jupyter",
+        "nefrob.vscode-just-syntax",
+        "redhat.vscode-yaml",
+        "tamasfe.even-better-toml"
+    ]
+}

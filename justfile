@@ -302,6 +302,34 @@ install-vscode:
         echo "VS Code is already installed."
     fi
 
+# Install the VS Code extensions in vscode/extensions.txt, and link the settings and the keybindings in vscode/
+setup-vscode:
+    #!/bin/bash
+    set -euo pipefail
+    if ! type code; then
+        echo "VS Code is not installed. Run just install-vscode first."
+        exit 0
+    fi
+    user_dir="${HOME}/.config/Code/User"
+    mkdir -p "$user_dir"
+    for file in settings.json keybindings.json; do
+        src="{{justfile_directory()}}/vscode/$file"
+        dest="$user_dir/$file"
+        if [ "$(readlink "$dest" 2>/dev/null)" = "$src" ]; then
+            echo "$dest already linked"
+            continue
+        fi
+        # A file that is not the link has settings from this host. Keep it next to the link.
+        if [ -e "$dest" ]; then
+            mv "$dest" "$dest.bak.$(date +%s)"
+            echo "backed up $dest"
+        fi
+        ln -sfn "$src" "$dest"
+        echo "$dest -> $src"
+    done
+    # VS Code does not install an extension again when it is present.
+    grep -v '^#' vscode/extensions.txt | xargs -n 1 code --install-extension
+
 # Link Claude config file
 link-claude-config:
     ./setup_claude_config.sh
@@ -689,4 +717,5 @@ optional-installs:
         just optional-install-brave || echo "Skipping Brave installation"
         just optional-install-1password || echo "Skipping 1Password installation"
         just setup-pkb || echo "Skipping knowledge base setup"
+        just setup-vscode || echo "Skipping VS Code setup"
     fi
