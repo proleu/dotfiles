@@ -552,14 +552,16 @@ optional-install-slack:
         fi
     fi
 
-# Install Docker rootless
-optional-install-docker:
+# Install Docker with the rootless engine. The argument rootless replaces the system engine on a machine that has Docker already.
+optional-install-docker engine='':
     #!/bin/bash
+    engine="{{engine}}"
     # The check is for the command only. A daemon that is not in operation is not a reason to install again.
     if type docker; then
         echo "Docker is already installed: $(docker --version)"
     else
-        echo "Installing Docker rootless according to instructions..."
+        engine=rootless
+        echo "Installing Docker according to instructions..."
         
         # Remove existing Docker installations as per instructions
         for pkg in docker.io docker-doc docker-compose; do
@@ -579,36 +581,41 @@ optional-install-docker:
           
         sudo apt-get -y update
         sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-        
-        # Set up rootless Docker
+    fi
+
+    # The rootless engine is a user service. Its unit file shows that the engine is set up, also in a session that has no systemd user bus.
+    if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/docker.service" ]; then
+        echo "The rootless Docker engine is already set up"
+    elif [ "$engine" != rootless ]; then
+        # A machine that had Docker before must ask for the change.
+        echo "This machine has no rootless Docker engine. Its Docker setup stays as it is."
+        echo "To replace the system engine with the rootless engine (this stops the system engine and its containers): just optional-install-docker rootless"
+    else
+        echo "Setting up the rootless Docker engine..."
+        sudo apt-get install -y docker-ce-rootless-extras uidmap dbus-user-session fuse-overlayfs slirp4netns
+
+        # Examine the machine before the system engine stops. A failure after the stop leaves the machine with no engine.
+        # The rootless engine is a user service, which needs the systemd user bus.
+        # check --force: without --force, the tool stops when the user can write to /var/run/docker.sock.
+        # The tool tests RootlessKit only when it installs.
+        if ! systemctl --user show-environment > /dev/null || ! dockerd-rootless-setuptool.sh check --force || ! rootlesskit true; then
+            echo "❌ This machine cannot run the rootless Docker engine now. Its Docker setup stays as it is."
+            exit 1
+        fi
+
+        # The setup tool does not install while the user can write to /var/run/docker.sock. The socket file stays after the units stop.
         sudo systemctl disable --now docker.service docker.socket
         sudo rm -f /var/run/docker.sock
-        
-        # Install and configure rootless Docker
-        sudo apt-get install -y uidmap dbus-user-session fuse-overlayfs slirp4netns
-        dockerd-rootless-setuptool.sh install --force
-        
-        # Enable the service
-        systemctl --user enable docker
+        if ! dockerd-rootless-setuptool.sh install; then
+            echo "❌ The setup of the rootless Docker engine failed. The system engine is stopped."
+            # The setup tool writes the unit file before it starts the engine. The uninstall removes the file.
+            echo "To go back: dockerd-rootless-setuptool.sh uninstall && sudo systemctl enable --now docker.service docker.socket"
+            exit 1
+        fi
+
+        # Start the engine at boot, before a login.
         loginctl enable-linger $(whoami)
-        
-        # Add environment variables to shell config
-        echo 'export PATH=$HOME/bin:$PATH' >> "$HOME/.bashrc"
-        echo 'export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock' >> "$HOME/.bashrc"
-        
-        if [ -f "$HOME/.zshrc" ]; then
-            echo 'export PATH=$HOME/bin:$PATH' >> "$HOME/.zshrc"
-            echo 'export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock' >> "$HOME/.zshrc"
-        fi
-        
-        if type docker; then
-            echo "✅ Docker rootless installed successfully"
-            echo "To use Docker in current session without logout/login:"
-            echo "export PATH=$HOME/bin:$PATH"
-            echo "export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock"
-        else
-            echo "❌ Docker rootless installation failed"
-        fi
+        echo "✅ The rootless Docker engine is in operation"
     fi
 
 # Install Docker Desktop (optional). The package needs the apt repository of Docker, which optional-install-docker adds.
@@ -625,8 +632,8 @@ optional-install-docker-desktop: optional-install-docker
         sudo apt-get install -y /tmp/docker-desktop-amd64.deb
         rm -f /tmp/docker-desktop-amd64.deb
         echo "Start Docker Desktop with: systemctl --user start docker-desktop"
-        # optional-install-docker sets DOCKER_HOST, which has priority over the context that Docker Desktop selects.
-        echo "The docker command stays on the rootless engine. To use Docker Desktop: docker --context desktop-linux"
+        # The Zsh configuration sets DOCKER_HOST for the rootless engine, which has priority over the context that Docker Desktop selects.
+        echo "With the rootless engine set up, the docker command stays on it. To use Docker Desktop: docker --context desktop-linux"
     fi
 
 # Install AWS VPN Client

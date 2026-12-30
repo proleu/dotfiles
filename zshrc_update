@@ -57,6 +57,12 @@ source $ZSH/oh-my-zsh.sh
 # User Configuration
 export EDITOR='nvim'
 
+# Docker: use the rootless engine when it is in operation. DOCKER_HOST has priority over the context that Docker Desktop selects.
+# A value that the environment gives stays.
+if [ -z "$DOCKER_HOST" ] && [ -S "$XDG_RUNTIME_DIR/docker.sock" ]; then
+    export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"
+fi
+
 # Aliases
 alias b="cd .."
 alias bb="cd ../.."
