@@ -46,15 +46,16 @@ Semantic consistency: when you find an inconsistency in docs, a name or a commen
 
 - Use Python 3.11 or later. Use builtin generics and `X | None`, not `Optional[X]` or `Union`.
 - Manage dependencies with uv in `pyproject.toml`. Outside Justfile recipes, run Python with `uv run --no-sync`.
-- Follow PEP 8 with a line length of 150. Lint and format with ruff. Type-check with mypy (`disallow_untyped_defs = true`).
+- Follow PEP 8 with a line length of 150. Lint and format with ruff. Prefer ty to mypy for type checks, but a repository that already uses mypy keeps it. ty does not require annotations, so with ty select ruff's `ANN` rules to require them on every function.
 - Where a project uses beartype and jaxtyping, annotate array arguments with jaxtyping shape types.
-- Fix type errors at the root: add a stubs package, fix the annotation, or add a mypy override for an external library. Use `# type: ignore[code]` only for a real false positive, and always give the code.
+- Fix type errors at the root: correct the annotation or the code. Use `# ty: ignore[rule]` (with mypy, `# type: ignore[code]`) only for a real false positive, and always give the rule.
+- Give an untyped import its types: add a stubs package, or write the stubs in the repository when no package exists. Do not silence it or leave it untyped. ty reports no error for it, and its functions return `Unknown`.
 - Imports: module level only, in the order standard library, third-party, first-party. A function-level import is allowed only to break an import cycle. No unused or wildcard imports. Import from the defining module.
 - Keep `__init__.py` empty or docstring-only: no re-exports, no `__all__`.
 - Naming: constants `CAPITAL_SNAKE_CASE`, classes `PascalCase`, functions and methods `snake_case`. Spell out acronyms in class names (`MultipleSequenceAlignment`, not `MSA`).
 - Errors: catch specific exception types. Only a top-level entrypoint may catch `Exception`. Log an error where you handle it.
 - Logging: use the `logging` module with `logger = logging.getLogger(__name__)`. Configure handlers and levels only in entrypoints, never in library code.
-- Datetimes: always timezone-aware UTC (`datetime.now(timezone.utc)`).
+- Datetimes: always timezone-aware UTC (`datetime.now(UTC)`).
 - CLIs: click (`@click.command()`, `@click.option()`), not argparse. Configure training and inference with Hydra YAML.
 - Plots: always use the seaborn `colorblind` palette (`sns.color_palette("colorblind")`), unless I say otherwise.
 - Comments: explain why, not what. Next to a call to a command-line tool, explain the flags that are not obvious. No banner comments (`# ----- Section -----`).
@@ -71,6 +72,8 @@ Keyword arguments: for calls with two or more arguments, use keywords (`foo(x=1,
 
 - A positional argument is correct for one-argument calls: `len(x)`, `np.array(data)`.
 - Positional arguments are also correct when the order is idiomatic: `range(start, stop)`, `zip(a, b)`, `isinstance(x, T)`, `getattr(obj, name)`.
+
+Trailing commas: end a call that has two or more keyword arguments, or a signature that has two or more parameters, with a trailing comma. ruff then puts each one on its own line.
 
 Array shapes in prose (docstrings, comments, error messages): use `[B, 2]`, not `(B, 2)`.
 
@@ -93,8 +96,8 @@ Array shapes in prose (docstrings, comments, error messages): use `[B, 2]`, not 
 - Drive commands with a Justfile ([just](https://just.systems/man/en/)). Common recipes: `just init`, `just sync`, `just build`, `just format`, `just lint`, `just typecheck`, `just test`, `just verify`, `just pr`.
 - Run a single test directly: `uv run --no-sync pytest tests/path/to/test_file.py::TestClass::test_function -v`.
 - Keep the package version in the Justfile (`VERSION := 'x.y.z'`) and use semantic versioning. Bump it with `just bump` where that recipe exists. Do not edit version fields in `pyproject.toml`.
-- Template asset types with [cruft](https://cruft.github.io/cruft/).
-- Monorepo layout: assets live in top-level `image/`, `package/`, `templates/`, `service/`, `iac/` and `dotfiles/`. Put scratch work in `analysis/`. Do not add new top-level `src/`, `third_party/` or `pipelines/` directories.
+- Prefer [Copier](https://copier.readthedocs.io/) to [cruft](https://cruft.github.io/cruft/) for templates of asset types, but a repository that already uses cruft keeps it.
+- Monorepo layout: assets live in top-level `image/`, `package/`, `templates/`, `service/`, `iac/` and `dotfiles/`. A folder name can be singular or plural (`package/` or `packages/`): follow the repository. Put scratch work in `analysis/`. Do not add new top-level `src/`, `third_party/` or `pipelines/` directories.
 
 ## Git and pull requests
 
