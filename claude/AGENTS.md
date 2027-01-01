@@ -51,6 +51,7 @@ Semantic consistency: when you find an inconsistency in docs, a name or a commen
 - Fix type errors at the root: correct the annotation or the code. Use `# ty: ignore[rule]` (with mypy, `# type: ignore[code]`) only for a real false positive, and always give the rule.
 - Give an untyped import its types: add a stubs package, or write the stubs in the repository when no package exists. Do not silence it or leave it untyped. ty reports no error for it, and its functions return `Unknown`.
 - Imports: module level only, in the order standard library, third-party, first-party. A function-level import is allowed only to break an import cycle. No unused or wildcard imports. Import from the defining module.
+- Prefer code without `if TYPE_CHECKING:` blocks and without `typing.cast`. Import a type at module level. In place of a cast, correct the annotation or narrow the type with `isinstance`. Where code that you change has one of these, remove it unless something needs it. In other code, flag it.
 - Keep `__init__.py` empty or docstring-only: no re-exports, no `__all__`.
 - Naming: constants `CAPITAL_SNAKE_CASE`, classes `PascalCase`, functions and methods `snake_case`. Spell out acronyms in class names (`MultipleSequenceAlignment`, not `MSA`).
 - Errors: catch specific exception types. Only a top-level entrypoint may catch `Exception`. Log an error where you handle it.
