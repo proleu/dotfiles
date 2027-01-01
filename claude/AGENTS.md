@@ -97,6 +97,7 @@ Array shapes in prose (docstrings, comments, error messages): use `[B, 2]`, not 
 - Drive commands with a Justfile ([just](https://just.systems/man/en/)). Common recipes: `just init`, `just sync`, `just build`, `just format`, `just lint`, `just typecheck`, `just test`, `just verify`, `just pr`.
 - Run a single test directly: `uv run --no-sync pytest tests/path/to/test_file.py::TestClass::test_function -v`.
 - Keep the package version in the Justfile (`VERSION := 'x.y.z'`) and use semantic versioning. Bump it with `just bump` where that recipe exists. Do not edit version fields in `pyproject.toml`.
+- In a CI workflow, pin each version: the runner image, the tools and the actions. Use Dependabot to propose new versions of the actions. A failure then comes from the change, not from a new release.
 - Prefer [Copier](https://copier.readthedocs.io/) to [cruft](https://cruft.github.io/cruft/) for templates of asset types, but a repository that already uses cruft keeps it.
 - Monorepo layout: assets live in top-level `image/`, `package/`, `templates/`, `service/`, `iac/` and `dotfiles/`. A folder name can be singular or plural (`package/` or `packages/`): follow the repository. Put scratch work in `analysis/`. Do not add new top-level `src/`, `third_party/` or `pipelines/` directories.
 
